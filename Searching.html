@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Search App</title>
+
+    <style>
+        #searchBtn{
+            background-color: beige;
+        }
+        #heading{
+            text-decoration: wavy;
+            font-family:Georgia, 'Times New Roman', Times, serif
+        }
+        #searchInput{
+            background-color: blanchedalmond;
+            border-style:dashed;
+            width:auto;
+        }
+        #hb{
+            border: solid 1px;
+            padding: 5%;
+            padding-left: 10%;
+            background-color: blanchedalmond;
+            border-radius: 10px;
+        }
+        #booksContainer{
+            display: flex;
+            <!-- border: 1px solid black; -->
+-->
+        }
+        #details{
+            display: none;
+            margin-top: 20px;
+            border: 1px solid black;
+            padding: 15px;
+            background: white;
+        }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div id="hb">
+        <h1 id="heading">Book Search</h1>
+      </div>
+      <br><br><br>
+        
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by title, author or keyword"/>
+        <br>
+        <br>
+        <button id="searchBtn">Search Here</button>
+      </div>
+
+      <div id="booksContainer">
+        <div id="details">
+          <h2>Book Details</h2>
+
+          <img id="detailImage" width="150" />
+
+          <h3 id="detailTitle"></h3>
+
+          <p id="detailAuthor"></p>
+
+          <p id="detailYear"></p>
+
+          <p id="detailEdition"></p>
+
+          <button id="closeBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const details = document.getElementById("details");
+      const detailImage = document.getElementById("detailImage");
+      const detailTitle = document.getElementById("detailTitle");
+      const detailAuthor = document.getElementById("detailAuthor");
+      const detailYear = document.getElementById("detailYear");
+      const detailEdition = document.getElementById("detailEdition");
+      const closeBtn = document.getElementById("closeBtn");
+      const searchBtn = document.getElementById("searchBtn");
+      const searchInput = document.getElementById("searchInput");
+      const booksContainer = document.getElementById("booksContainer");
+
+      searchBtn.onclick = function () {
+        let bookName = searchInput.value;
+
+        if (bookName == "") {
+          alert("Enter a book name");
+          return;
+        }
+
+        booksContainer.innerHTML = "";
+
+        fetch("https://openlibrary.org/search.json?q=" + bookName)
+          .then(function (response) {
+            return response.json();
+          })
+          .then(function (data) {
+            let books = data.docs;
+
+            for (let i = 0; i < books.length && i < 20; i++) {
+              let cover;
+
+              if (books[i].cover_i) {
+                cover =
+                  "https://covers.openlibrary.org/b/id/" +
+                  books[i].cover_i +
+                  "-M.jpg";
+              } else {
+                cover = "https://via.placeholder.com/200x250?text=No+Cover";
+              }
+
+              let title = books[i].title;
+
+              let author = "Unknown";
+
+              if (books[i].author_name) {
+                author = books[i].author_name[0];
+              }
+
+              let year = books[i].first_publish_year;
+
+              if (!year) {
+                year = "N/A";
+              }
+
+              let edition = books[i].edition_count;
+
+              if (!edition) {
+                edition = "N/A";
+              }
+
+              let card = document.createElement("div");
+
+              card.className = "book-card";
+
+              card.innerHTML =
+                "<img src='" +
+                cover +
+                "'>" +
+                "<h3>" +
+                title +
+                "</h3>" +
+                "<p>Author : " +
+                author +
+                "</p>" +
+                "<p>Year : " +
+                year +
+                "</p>" +
+                "<p>Editions : " +
+                edition +
+                "</p>" +
+                "<button>View Details</button>";
+
+              let btn = card.querySelector("button");
+
+              btn.onclick = function () {
+                alert(
+                  "Title : " +
+                    title +
+                    "\nAuthor : " +
+                    author +
+                    "\nFirst Published : " +
+                    year +
+                    "\nEdition Count : " +
+                    edition,
+                );
+              };
+
+              booksContainer.appendChild(card);
+            }
+          });
+      };
+      closeBtn.onclick = function () {
+        details.style.display = "none";
+      };
+    </script>
+  </body>
+</html>
